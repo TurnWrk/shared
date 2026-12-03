@@ -22,6 +22,11 @@ service firebase.storage {
       return request.resource.contentType.matches('video/.*');
     }
 
+    // Helper function to check if the file is a PDF (compliance documents)
+    function isPdf() {
+      return request.resource.contentType == 'application/pdf';
+    }
+
     // Helper function to validate file size (e.g., max 10MB)
     function isValidSize() {
       return request.resource.size < 10 * 1024 * 1024;
@@ -48,6 +53,15 @@ service firebase.storage {
       allow read: if isAuthenticated();
       allow write: if isAuthenticated() 
                    && isImage() 
+                   && isValidSize();
+    }
+
+    // Property compliance documents (licenses, certificates). Matches alongside
+    // the properties/** rule above and Storage ORs matching rules, so this only
+    // adds PDFs here; every other properties/** path stays image-only.
+    match /properties/{propertyId}/compliance/{allPaths=**} {
+      allow write: if isAuthenticated()
+                   && (isImage() || isPdf())
                    && isValidSize();
     }
 
