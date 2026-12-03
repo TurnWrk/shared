@@ -12,6 +12,8 @@ import {
   normalizeIntakeItem,
 } from '../../src/intake';
 
+const HOUR = 60 * 60 * 1000;
+
 const item = (over: Record<string, unknown> = {}) =>
   normalizeIntakeItem(
     {
@@ -87,6 +89,30 @@ describe('buildAcceptedWorkOrders', () => {
       rule: { then: { autoAccept: true, priority: 'Low' } },
     });
     expect(built[0].payload).toMatchObject({ priority: 'High', isEmergency: true });
+  });
+
+  it('stamps the default deadline from each draft priority, counted from ctx.now', () => {
+    const built = buildAcceptedWorkOrders('intake-1', item(), { now: 7 });
+    expect(built[0].payload).toMatchObject({ dueAtUtc: 7 + 72 * HOUR, dueReason: 'default:medium' });
+    expect(built[1].payload).toMatchObject({ dueAtUtc: 7 + 168 * HOUR, dueReason: 'default:low' });
+  });
+
+  it("stamps the rule-overridden priority's deadline, not the draft's", () => {
+    const built = buildAcceptedWorkOrders('intake-1', item(), {
+      now: 7,
+      rule: { then: { autoAccept: true, priority: 'High' } },
+    });
+    for (const wo of built) {
+      expect(wo.payload).toMatchObject({ priority: 'High', dueAtUtc: 7 + 24 * HOUR, dueReason: 'default:high' });
+    }
+  });
+
+  it('stamps the emergency deadline on an emergency, whatever the rule says', () => {
+    const built = buildAcceptedWorkOrders('intake-1', item({ emergency: true }), {
+      now: 7,
+      rule: { then: { autoAccept: true, priority: 'Low' } },
+    });
+    expect(built[0].payload).toMatchObject({ dueAtUtc: 7 + 4 * HOUR, dueReason: 'default:emergency' });
   });
 
   it('schedules through the injected resolver and reports the hint', () => {
