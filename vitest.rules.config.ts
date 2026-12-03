@@ -6,7 +6,8 @@ const firebasePkg = path.join(rulesDeps, 'firebase');
 const rulesTesting = path.join(rulesDeps, '@firebase/rules-unit-testing');
 
 /**
- * Emulator-backed Firestore rules tests against canonical firebase/firestore.rules.
+ * Emulator-backed rules tests against canonical firebase/firestore.rules and
+ * firebase/storage.rules (test:rules boots both emulators).
  */
 export default defineConfig({
   test: {
