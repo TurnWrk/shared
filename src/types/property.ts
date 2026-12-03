@@ -26,14 +26,19 @@ export interface StorageLocation {
 
 /**
  * SOP-13 roster status. Defaults to `active` when absent so legacy properties
- * behave as today.
+ * behave as today. `prospect` is a not-yet-signed property that can be planned
+ * and quoted; like every status but `active`, it is never dispatchable.
  */
-export type PropertyLifecycleStatus =
-  | 'active'
-  | 'onboarding'
-  | 'churned'
-  | 'out_of_scope'
-  | 'access_blocked';
+export const PROPERTY_LIFECYCLE_STATUSES = [
+  'active',
+  'onboarding',
+  'prospect',
+  'churned',
+  'out_of_scope',
+  'access_blocked',
+] as const;
+
+export type PropertyLifecycleStatus = (typeof PROPERTY_LIFECYCLE_STATUSES)[number];
 
 export type AccessCredentialKind =
   | 'gate'
