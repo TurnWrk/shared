@@ -12,6 +12,7 @@ import type { WOPriority } from '../types/workOrder';
 import type { IntakeItem, WoIntakeDraft } from '../types/woIntake';
 import { buildWorkOrderChecklistFromParts, type WorkOrderChecklistParts } from '../checklist/fromParts';
 import type { IntakeRule } from './rules';
+import { defaultWorkOrderDeadline } from './deadline';
 
 /** A decided item keeps the retention a completed intake always had. */
 export const INTAKE_DECIDED_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -109,6 +110,8 @@ export function buildAcceptedWorkOrders(
       source: 'manual',
       estimatedHours: draft.estimatedHours,
       scheduledDate,
+      // From the final priority, so a rule's or an emergency's override picks the row.
+      ...defaultWorkOrderDeadline({ priority, isEmergency: item.emergency }, ctx.now),
       imagesBefore: item.mediaUrls ?? [],
       imagesAfter: [],
       notes: ctx.notes ?? '',

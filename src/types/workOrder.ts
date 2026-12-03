@@ -11,6 +11,27 @@ export type WOStatus =
 
 export type WOPriority = 'High' | 'Medium' | 'Low';
 
+/**
+ * Why a work order is due when it is (TURNWRK-785). `default:*` names the row of
+ * `WORK_ORDER_DEADLINE_DEFAULTS` (`@turnwrk/shared/intake`) stamped at intake;
+ * `override` is a deadline a dispatcher set by hand.
+ */
+export type WODueReason = 'default:emergency' | 'default:high' | 'default:medium' | 'default:low' | 'override';
+
+/** When the work is owed, as distinct from `scheduledDate`, when the vendor intends to do it. */
+export interface WorkOrderDeadline {
+  /** Epoch ms. */
+  dueAtUtc: number;
+  dueReason: WODueReason;
+}
+
+/**
+ * The deadline fields on a work-order doc. Optional: work orders created
+ * before TURNWRK-785 carry none and read as undated (`workOrderDeadline`);
+ * nothing backfills them, and nothing derives a deadline from `scheduledDate`.
+ */
+export type WorkOrderDeadlineFields = Partial<WorkOrderDeadline>;
+
 export type WOType =
   | 'Repair'
   | 'Onboarding'
