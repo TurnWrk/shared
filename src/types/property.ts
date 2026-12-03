@@ -377,6 +377,8 @@ export interface Property {
   name?: string;
   ownerId?: string;
   geo?: GeoCache;
+  /** Public listing page (Airbnb, Vrbo, direct site). Dispatch writes it (TURNWRK-633); nothing reads it yet. */
+  externalListingUrl?: string;
 
   /**
    * SOP-13 scope roster. Absent = `active` (see `getPropertyLifecycleStatus`).
