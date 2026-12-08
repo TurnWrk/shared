@@ -15,16 +15,18 @@
     "preview": "email dev --dir src/templates"
   },
   "peerDependencies": {
-    "react": ">=18"
+    "react": ">=18",
+    "firebase-admin": ">=12"
   },
   "dependencies": {
     "@react-email/components": "^1.0.0",
     "@react-email/render": "^2.0.0",
-    "resend": "^6.0.0"
+    "aws4fetch": "^1.0.20"
   },
   "devDependencies": {
     "@types/react": ">=18",
     "react-email": "^4.0.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "firebase-admin": "^13.6.1"
   }
 }

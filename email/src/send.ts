@@ -2,8 +2,9 @@ import { render } from '@react-email/render';
 import {
   getDefaultFrom,
   getDefaultReplyTo,
-  getResend,
+  isEmailConfigured,
 } from './client.js';
+import { sendSesEmailOnce } from './idempotency.js';
 import { templates } from './templates/index.js';
 import type {
   SendEmailParams,
@@ -23,19 +24,18 @@ export async function sendEmail<T extends TemplateName>(
     render(element, { plainText: true }),
   ]);
 
-  const resend = getResend();
   const from = params.from ?? getDefaultFrom();
   const replyTo = params.replyTo ?? getDefaultReplyTo();
 
-  if (!resend) {
+  if (!isEmailConfigured()) {
     const recipients = Array.isArray(params.to) ? params.to.join(', ') : params.to;
     console.log(
-      `[email] (no RESEND_API_KEY) would send "${subject}" to ${recipients}`,
+      `[email] (no SES credentials) would send "${subject}" to ${recipients}`,
     );
     return { id: `simulated-${Date.now()}`, simulated: true };
   }
 
-  const { data, error } = await resend.emails.send(
+  return sendSesEmailOnce(
     {
       from,
       to: params.to,
@@ -44,14 +44,6 @@ export async function sendEmail<T extends TemplateName>(
       text,
       ...(replyTo ? { replyTo } : {}),
     },
-    params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : undefined,
+    params.idempotencyKey,
   );
-
-  if (error) {
-    throw new Error(`Resend send failed: ${error.message}`);
-  }
-  if (!data?.id) {
-    throw new Error('Resend send returned no message id');
-  }
-  return { id: data.id };
 }

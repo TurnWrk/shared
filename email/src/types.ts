@@ -104,13 +104,17 @@ export type SendEmailParams<T extends TemplateName = TemplateName> = {
   to: string | string[];
   template: T;
   data: Templates[T];
+  /** At most one send per key within 24h, across instances (see idempotency.ts). */
   idempotencyKey?: string;
   replyTo?: string;
   from?: string;
 };
 
 export type SendEmailResult = {
-  id: string;
+  /** SES message id; null when deduplicated against a send whose id was not recorded. */
+  id: string | null;
   /** True when no API key was configured and the send was a no-op. */
   simulated?: boolean;
+  /** True when this idempotencyKey was already sent within 24h and nothing was sent. */
+  deduplicated?: boolean;
 };
